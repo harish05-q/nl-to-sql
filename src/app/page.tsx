@@ -202,7 +202,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-text-primary">
-                QueryMind
+                QGenAI
               </h1>
               <p className="text-[10px] text-text-tertiary font-medium tracking-widest uppercase">
                 NL → SQL
