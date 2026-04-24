@@ -71,7 +71,7 @@ Navigate to `http://localhost:3000`.
 
 ## ☁️ Deployment (Render)
 
-This application is deployed on the given link: [QGenAI]([https://qgen-ai.onrender.com/]())
+This application is deployed using render on the link mentioned at the top.
 
 ## 📄 License
 
