@@ -50,7 +50,7 @@ export function SqlSkeleton() {
           key={i}
           className="skeleton h-4 rounded"
           style={{
-            width: `${50 + Math.random() * 45}%`,
+            width: `${50 + (i % 4) * 12}%`,
             marginLeft: i > 0 && i < 5 ? '20px' : '0',
           }}
         />

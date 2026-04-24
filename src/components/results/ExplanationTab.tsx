@@ -16,7 +16,7 @@ export default function ExplanationTab({ explanation, isLoading }: ExplanationTa
           <div
             key={i}
             className="skeleton h-4 rounded"
-            style={{ width: `${70 + Math.random() * 25}%` }}
+            style={{ width: `${70 + (i % 3) * 10}%` }}
           />
         ))}
       </div>

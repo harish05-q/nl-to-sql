@@ -18,7 +18,7 @@ export default function SqlDisplay({ sql, isLoading }: SqlDisplayProps) {
             key={i}
             className="skeleton h-4 rounded"
             style={{
-              width: `${45 + Math.random() * 50}%`,
+              width: `${45 + (i % 3) * 20}%`,
               marginLeft: i > 0 && i < 4 ? '16px' : '0',
             }}
           />

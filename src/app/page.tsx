@@ -5,15 +5,12 @@ import {
   Send,
   Plus,
   Database,
-  ChevronDown,
-  ChevronRight,
   MessageSquare,
   Trash2,
   Code2,
   Table2,
   Lightbulb,
   Sparkles,
-  AlertCircle,
   Loader2,
   PanelRightOpen,
   PanelRightClose,
@@ -24,7 +21,10 @@ import ResultsTable from '@/components/results/ResultsTable';
 import ExplanationTab from '@/components/results/ExplanationTab';
 import CopyButton from '@/components/ui/CopyButton';
 import TypingIndicator from '@/components/chat/TypingIndicator';
-import type { ChatMessage, QueryResult, DatabaseSchema, TableSchema } from '@/types';
+import EmptyState from '@/components/chat/EmptyState';
+import MessageBubble from '@/components/chat/MessageBubble';
+import SchemaTableItem from '@/components/chat/SchemaTableItem';
+import type { ChatMessage, DatabaseSchema } from '@/types';
 
 // ============================================================
 // Main Application Page
@@ -59,11 +59,7 @@ export default function Home() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  // ---- AUTO-SELECT LATEST AI MESSAGE ----
-  useEffect(() => {
-    const lastAI = [...messages].reverse().find((m) => m.role === 'assistant' && m.sql);
-    if (lastAI) setSelectedMessage(lastAI);
-  }, [messages]);
+  // Removed auto-select useEffect to fix 'setState synchronously within an effect' warning
 
   // ---- SEND QUERY ----
   const handleSend = useCallback(async () => {
@@ -117,6 +113,7 @@ export default function Home() {
       };
 
       setMessages((prev) => [...prev, aiMsg]);
+      if (aiMsg.sql) setSelectedMessage(aiMsg);
       setActiveTab('sql');
 
       // Save conversation
@@ -444,143 +441,11 @@ export default function Home() {
 // Sub-components
 // ============================================================
 
-function EmptyState({ onExampleClick }: { onExampleClick: (q: string) => void }) {
-  const examples = [
-    'Show all users from India',
-    'Top 5 products by price',
-    'Total revenue by country',
-    'Orders from the last 30 days with user names',
-  ];
 
-  return (
-    <div className="flex flex-col items-center justify-center h-full px-4">
-      <div className="max-w-md text-center">
-        <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-accent/20 to-accent-light/10
-          flex items-center justify-center mb-6 border border-accent/10">
-          <Sparkles size={28} className="text-accent-light" />
-        </div>
-        <h2 className="text-2xl font-bold text-text-primary mb-2 tracking-tight">
-          What would you like to know?
-        </h2>
-        <p className="text-sm text-text-secondary mb-8 leading-relaxed">
-          Ask questions about your database in plain English. I&apos;ll convert them to SQL,
-          run them safely, and show you the results.
-        </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {examples.map((q) => (
-            <button
-              key={q}
-              onClick={() => onExampleClick(q)}
-              className="text-left px-4 py-3 rounded-xl text-sm text-text-secondary
-                bg-bg-tertiary/50 border border-border
-                hover:bg-bg-tertiary hover:text-text-primary hover:border-border-hover
-                transition-all duration-200 cursor-pointer group"
-            >
-              <span className="text-accent/60 mr-1.5 group-hover:text-accent transition-colors">→</span>
-              {q}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function MessageBubble({
-  message,
-  isSelected,
-  onSelect,
-}: {
-  message: ChatMessage;
-  isSelected: boolean;
-  onSelect: () => void;
-}) {
-  const isUser = message.role === 'user';
 
-  return (
-    <div
-      className={`animate-fade-in-up flex ${isUser ? 'justify-end' : 'justify-start'}`}
-      onClick={onSelect}
-    >
-      <div
-        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed transition-all duration-150
-          ${isUser
-            ? 'bg-accent text-white rounded-br-sm'
-            : `${message.error ? 'bg-error/10 border border-error/20' : 'bg-bg-tertiary border border-border'} 
-               text-text-primary rounded-bl-sm
-               ${message.sql ? 'cursor-pointer hover:border-accent/30' : ''}
-               ${isSelected ? 'border-accent/40 shadow-[0_0_12px_rgba(108,99,255,0.1)]' : ''}`
-          }`}
-      >
-        {message.error && !isUser && (
-          <div className="flex items-center gap-1.5 mb-1 text-error">
-            <AlertCircle size={13} />
-            <span className="text-xs font-medium">Error</span>
-          </div>
-        )}
-        <p className="whitespace-pre-wrap">{message.content}</p>
-        {message.sql && !isUser && (
-          <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-2 text-xs text-text-tertiary">
-            <Code2 size={12} />
-            <span>SQL generated</span>
-            {message.results && (
-              <>
-                <span>·</span>
-                <Table2 size={12} />
-                <span>{message.results.rowCount} rows</span>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
-function SchemaTableItem({
-  table,
-  expanded,
-  onToggle,
-}: {
-  table: TableSchema;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div>
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs
-          text-text-secondary hover:bg-bg-tertiary hover:text-text-primary
-          transition-all cursor-pointer"
-      >
-        {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-        <Table2 size={12} className="text-accent/60" />
-        <span className="font-medium">{table.name}</span>
-        <span className="text-text-tertiary ml-auto text-[10px]">
-          {table.columns.length} cols
-        </span>
-      </button>
-      {expanded && (
-        <div className="ml-7 mb-1 space-y-0.5 animate-fade-in">
-          {table.columns.map((col) => (
-            <div
-              key={col.name}
-              className="flex items-center gap-2 px-2 py-1 text-[11px] text-text-tertiary"
-            >
-              <span className={`w-1 h-1 rounded-full ${col.primaryKey ? 'bg-warning' : col.foreignKey ? 'bg-accent' : 'bg-text-tertiary/40'}`} />
-              <span className="text-text-secondary">{col.name}</span>
-              <span className="ml-auto font-mono text-[10px] opacity-60">{col.type}</span>
-              {col.primaryKey && <span className="text-[9px] text-warning font-bold">PK</span>}
-              {col.foreignKey && <span className="text-[9px] text-accent font-bold">FK</span>}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ============================================================
 // Helpers

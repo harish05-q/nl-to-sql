@@ -6,6 +6,7 @@ import path from 'path';
 import { seedDatabase } from './seed';
 
 let db: Database.Database | null = null;
+let readonlyDb: Database.Database | null = null;
 
 export function getDatabase(): Database.Database {
   if (!db) {
@@ -26,4 +27,12 @@ export function getDatabase(): Database.Database {
     }
   }
   return db;
+}
+
+export function getReadonlyDatabase(): Database.Database {
+  if (!readonlyDb) {
+    const dbPath = path.join(process.cwd(), 'demo.db');
+    readonlyDb = new Database(dbPath, { readonly: true });
+  }
+  return readonlyDb;
 }

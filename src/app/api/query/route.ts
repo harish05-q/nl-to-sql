@@ -6,7 +6,7 @@ import { generateSQL } from '@/lib/ai/groq-client';
 import { buildSystemPrompt, buildRetryPrompt } from '@/lib/ai/prompt-templates';
 import { validateQuery } from '@/lib/ai/query-validator';
 import { getSchemaAsText, getDatabaseSchema } from '@/lib/db/schema';
-import { getDatabase } from '@/lib/db/connection';
+import { getReadonlyDatabase } from '@/lib/db/connection';
 import { sanitizeInput, checkRateLimit } from '@/lib/utils/sanitize';
 import type { QueryRequest } from '@/types';
 
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
         const finalSQL = validation.sanitizedQuery || aiResponse.sql;
         const startTime = Date.now();
 
-        const db = getDatabase();
+        const db = getReadonlyDatabase();
         const stmt = db.prepare(finalSQL);
         const rows = stmt.all() as Record<string, unknown>[];
         const executionTime = Date.now() - startTime;
